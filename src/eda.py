@@ -2,18 +2,15 @@
 Red Wine Quality - Exploratory Data Analysis (EDA)
 """
 
-from pathlib import Path
+from pathlib import Path        #costruisce percorsi dei file
 
 import matplotlib.pyplot as plt
 import pandas as pd
-import seaborn as sns
+import seaborn as sns       #costruisce grafici statistici
 
 # ---------------------------------------------------------------------------
-# Paths
+# Paths    
 # ---------------------------------------------------------------------------
-# Path(__file__) is this file (src/eda.py). .resolve().parent is the src/ folder,
-# and one more .parent is the repository root. This way the script works
-# no matter which folder it is launched from.
 ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "data" / "winequality-red.csv"
 FIG_DIR = ROOT / "figures"
@@ -21,7 +18,7 @@ FIG_DIR.mkdir(exist_ok=True)  # create figures/ if it does not exist yet
 
 
 def save_figure(filename):
-    """Save the current figure in figures/ (the window is shown at the end)."""
+    """Save the current figure in figures/"""
     plt.savefig(FIG_DIR / filename, dpi=150, bbox_inches="tight")
     print(f"Figure saved: figures/{filename}")
 
@@ -36,18 +33,18 @@ print(df.head())
 # 2. Data structure
 # ---------------------------------------------------------------------------
 # The dataset has 1,599 wines and 12 columns: 11 continuous physicochemical
-# features (float) and the target quality (integer).
-print("\nShape (rows, columns):", df.shape)
-df.info()  # column names, data types, non-null counts (info prints by itself)
+# features (float) and the target quality (integer)
+print("\nShape (rows, columns):", df.shape)     # (rows, columns)
+df.info()  # column names, data types, non-null counts 
 
 # ---------------------------------------------------------------------------
 # 3. Missing values and duplicates
 # ---------------------------------------------------------------------------
 # There are no missing values, so no imputation is needed. However, there are
-# 240 duplicated rows (~15%), which we handle in step 5.
+# 240 duplicated rows
 print("\nMissing values per column:")
-print(df.isnull().sum())
-print("Duplicated rows:", df.duplicated().sum())
+print(df.isnull().sum())        # segna true dove una cella è vuota 
+print("Duplicated rows:", df.duplicated().sum())        # conta le righe identiche a una precedente
 
 # ---------------------------------------------------------------------------
 # 4. Descriptive statistics
@@ -74,10 +71,10 @@ print("\nShape after removing duplicates:", df.shape)  # (1359, 12)
 # If some scores are rare, the model has few examples to learn from and its
 # predictions for those scores may be less reliable.
 print("\nNumber of wines per quality score:")
-print(df["quality"].value_counts().sort_index())
+print(df["quality"].value_counts().sort_index())        # conta quanti vini ci sono per voto e li ordina
 
 plt.figure(figsize=(7, 5))
-sns.countplot(x="quality", data=df)
+sns.countplot(x="quality", data=df)     # grafico a barre
 plt.title("Distribution of wine quality")
 plt.xlabel("Quality score")
 plt.ylabel("Number of wines")
@@ -106,9 +103,11 @@ save_figure("feature_histograms.png")
 # chemically plausible and not measurement errors, we keep them. We will compare
 # linear regression (sensitive to extreme values) with a random forest
 # (robust to them).
-features = df.columns.drop("quality")  # the 11 features
+features = df.columns.drop("quality")  # the 11 features without target
 fig, axes = plt.subplots(3, 4, figsize=(16, 10))  # grid of 12 subplots
-for ax, col in zip(axes.flatten(), features):
+for ax, col in zip(axes.flatten(), features):   
+    # trasforma la griglia 3×4 in una lista di 12 riquadri
+    # li accoppia uno a uno con le 11 variabili. Il ciclo disegna un boxplot per variabile.
     sns.boxplot(y=df[col], ax=ax)
     ax.set_title(col)
 axes.flatten()[-1].axis("off")  # hide the 12th subplot, which is empty

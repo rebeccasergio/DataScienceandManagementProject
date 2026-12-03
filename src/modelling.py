@@ -1,12 +1,5 @@
 """
 Red Wine Quality - Modelling
-
-This script replaces notebooks/02_modelling.ipynb.
-Run it from VS Code (Run button) or from the terminal, in the repository folder:
-    python3 src/modelling.py
-
-It compares three regression models with 5-fold cross-validation on the
-training set. The test set is NOT used yet (that is the next step).
 """
 
 from pathlib import Path
@@ -22,8 +15,6 @@ from sklearn.preprocessing import StandardScaler
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
-# Path(__file__) is this file (src/modelling.py); two .parent steps give the
-# repository root, so the script works from any folder.
 ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "data" / "winequality-red.csv"
 
@@ -74,6 +65,7 @@ models = {
     "Baseline (mean)": DummyRegressor(strategy="mean"),
 
     # Linear regression on standardised features: simple and interpretable.
+    # fisrt standardization then linear regression
     "Linear Regression": Pipeline([
         ("scaler", StandardScaler()),
         ("model", LinearRegression()),
@@ -81,7 +73,7 @@ models = {
 
     # Random forest: average of many decision trees. It captures non-linear
     # relationships, is robust to outliers and does not need scaling.
-    "Random Forest": RandomForestRegressor(random_state=42),
+    "Random Forest": RandomForestRegressor(random_state=42),        # 100 decision trees 
 }
 
 # ---------------------------------------------------------------------------
@@ -90,7 +82,7 @@ models = {
 # 5-fold cross-validation on the training set only: the training set is split
 # into 5 parts; each model is trained on 4 parts and evaluated on the 5th, in
 # rotation, and the 5 scores are averaged. The test set is not touched.
-cv = KFold(n_splits=5, shuffle=True, random_state=42)
+cv = KFold(n_splits=5, shuffle=True, random_state=42)   
 
 # MAE: average error in quality points. RMSE: penalises large errors more.
 # R2: share of the variability of quality explained (0 = baseline, 1 = perfect).
@@ -101,16 +93,17 @@ scoring = {
 }
 
 results = []
-for name, model in models.items():
-    scores = cross_validate(model, X_train, y_train, cv=cv, scoring=scoring)
+for name, model in models.items(): # cycle on 3 models
+    scores = cross_validate(model, X_train, y_train, cv=cv, scoring=scoring)    # scoring: dizionario delle metriche da calcolare
     results.append({
         "Model": name,
         # sklearn returns errors as negative numbers ("higher is better"),
         # so we put a minus sign in front to get positive errors
-        "MAE": -scores["test_MAE"].mean(),
+        "MAE": -scores["test_MAE"].mean(),      # fa la media dei 5 punteggi e cambia il segno per riavere un errore positivo
         "RMSE": -scores["test_RMSE"].mean(),
         "R2": scores["test_R2"].mean(),
     })
+    # cross validate : addestra e valuta il modello 5 volte, a rotazione, e restituisce i 5 punteggi
 
 cv_results = pd.DataFrame(results).round(3)
 print("\nCross-validation results (mean of 5 folds):")
